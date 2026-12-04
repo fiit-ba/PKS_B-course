@@ -2171,4 +2171,6 @@ This presentation incorporates material from two sources:
 - Portions adapted from **[Peyrin Kao / UC Berkeley]**, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - Some slides and figures adapted from **J.F. Kurose and K.W. Ross**, *Computer Networking: A Top-Down Approach*. © 1993–2025 J.F. Kurose and K.W. Ross. All rights reserved. Used for educational purposes with attribution.
 
+Text and formatting were refined with AI assistance; all technical content was reviewed and verified by the author.
+
 </div>
