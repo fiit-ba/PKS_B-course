@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" font-family="Arial, sans-serif">
+<text x="0" y="40" font-size="24">master</text><text x="0" y="110" font-size="24">station 1</text><text x="0" y="180" font-size="24">station 2</text><text x="0" y="250" font-size="24">station 3</text>
+<line x1="170" y1="30" x2="170" y2="270" stroke="#000" stroke-width="2"/>
+<line x1="170" y1="60" x2="560" y2="110" stroke="#000" stroke-width="3"/>
+<text x="330" y="78" font-size="22">poll 1</text>
+<line x1="560" y1="130" x2="170" y2="170" stroke="#000" stroke-width="3"/>
+<text x="330" y="160" font-size="22">data 1</text>
+<line x1="170" y1="200" x2="560" y2="180" stroke="#000" stroke-width="3" stroke-dasharray="10 6"/>
+<text x="330" y="208" font-size="22">poll 2</text>
+<line x1="560" y1="200" x2="170" y2="220" stroke="#000" stroke-width="3" stroke-dasharray="10 6"/>
+<text x="330" y="232" font-size="22">no data</text>
+<line x1="170" y1="260" x2="560" y2="250" stroke="#000" stroke-width="3"/>
+<text x="330" y="284" font-size="22">poll 3</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="400" viewBox="0 0 1040 400" font-family="Arial, sans-serif">
+<g stroke="#000" stroke-width="2" stroke-dasharray="8 6">
+<line x1="100" y1="50" x2="100" y2="300"/><line x1="250" y1="50" x2="250" y2="300"/><line x1="400" y1="50" x2="400" y2="300"/><line x1="550" y1="50" x2="550" y2="300"/><line x1="700" y1="50" x2="700" y2="300"/><line x1="850" y1="50" x2="850" y2="300"/>
+</g>
+<text x="175" y="36" font-size="24" text-anchor="middle">slot 1</text>
+<text x="325" y="36" font-size="24" text-anchor="middle">slot 2</text>
+<text x="475" y="36" font-size="24" text-anchor="middle">slot 3</text>
+<text x="625" y="36" font-size="24" text-anchor="middle">slot 4</text>
+<text x="775" y="36" font-size="24" text-anchor="middle">slot 5</text>
+<text x="10" y="92" font-size="28">A</text>
+<text x="10" y="182" font-size="28">B</text>
+<text x="10" y="272" font-size="28">C</text>
+<rect x="250" y="60" width="150" height="50" fill="#d9d9d9" stroke="#000" stroke-width="3"/>
+<text x="325" y="93" font-size="26" text-anchor="middle">A1</text>
+<rect x="250" y="150" width="150" height="50" fill="#d9d9d9" stroke="#000" stroke-width="3"/>
+<text x="325" y="183" font-size="26" text-anchor="middle">B1</text>
+<rect x="550" y="240" width="150" height="50" fill="#ffffff" stroke="#000" stroke-width="3"/>
+<text x="625" y="273" font-size="26" text-anchor="middle">C1</text>
+<text x="325" y="232" font-size="24" text-anchor="middle">collision</text>
+<text x="625" y="330" font-size="24" text-anchor="middle">success</text>
+<text x="1020" y="370" font-size="24" text-anchor="end">time →</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="400" viewBox="0 0 1040 400" font-family="Arial, sans-serif">
+<text x="10" y="92" font-size="28">A</text>
+<text x="10" y="182" font-size="28">B</text>
+<text x="10" y="272" font-size="28">C</text>
+<rect x="260" y="60" width="160" height="50" fill="#d9d9d9" stroke="#000" stroke-width="3"/>
+<text x="340" y="93" font-size="26" text-anchor="middle">A1</text>
+<rect x="380" y="150" width="160" height="50" fill="#d9d9d9" stroke="#000" stroke-width="3"/>
+<text x="460" y="183" font-size="26" text-anchor="middle">B1</text>
+<rect x="700" y="240" width="160" height="50" fill="#ffffff" stroke="#000" stroke-width="3"/>
+<text x="780" y="273" font-size="26" text-anchor="middle">C1</text>
+<text x="420" y="138" font-size="24" text-anchor="middle">collision</text>
+<text x="780" y="232" font-size="24" text-anchor="middle">success</text>
+<line x1="100" y1="330" x2="420" y2="330" stroke="#000" stroke-width="3"/>
+<line x1="100" y1="318" x2="100" y2="342" stroke="#000" stroke-width="3"/>
+<line x1="420" y1="318" x2="420" y2="342" stroke="#000" stroke-width="3"/>
+<text x="260" y="375" font-size="24" text-anchor="middle">vulnerable window of A1 = 2 frame times</text>
+<text x="1020" y="30" font-size="24" text-anchor="end">time →</text>
+</svg>

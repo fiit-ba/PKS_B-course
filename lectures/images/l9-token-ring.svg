@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" font-family="Arial, sans-serif">
+<circle cx="380" cy="165" r="120" fill="none" stroke="#000" stroke-width="3"/>
+<circle cx="380" cy="45" r="36" fill="#ffffff" stroke="#000" stroke-width="3"/><text x="380" y="53" font-size="24" text-anchor="middle">S1</text>
+<circle cx="500" cy="165" r="36" fill="#000" stroke="#000" stroke-width="3"/><text x="500" y="173" font-size="24" text-anchor="middle" fill="#ffffff">S2</text>
+<circle cx="380" cy="285" r="36" fill="#ffffff" stroke="#000" stroke-width="3"/><text x="380" y="293" font-size="24" text-anchor="middle">S3</text>
+<circle cx="260" cy="165" r="36" fill="#ffffff" stroke="#000" stroke-width="3"/><text x="260" y="173" font-size="24" text-anchor="middle">S4</text>
+<text x="500" y="230" font-size="22" text-anchor="middle">holds token</text>
+<text x="500" y="256" font-size="22" text-anchor="middle">sends data</text>
+<text x="620" y="290" font-size="22">token → S3</text>
+</svg>
