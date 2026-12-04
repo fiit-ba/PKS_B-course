@@ -14,7 +14,7 @@ title: 'Computer and Communication Networks: Link'
 
 # Computer and Communication Networks: Physical and relationship to Link
 
-Lecture 9
+Lecture 7
 
 ---
 layout: three-slots
