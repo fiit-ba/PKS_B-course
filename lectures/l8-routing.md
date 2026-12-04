@@ -49,7 +49,7 @@ What if we had 5 machines?
 </v-click>
 <v-click>
 
-<img src="./images/l8-full-mesh.png" class="pb-0 h-50 float-right" />
+<img src="./images/l8-full-mesh.png" class="pl-5 h-50 float-right" />
 
 - We could add a link between every pair of machines.
   - The result is called a full-mesh topology.
@@ -59,6 +59,7 @@ What if we had 5 machines?
 - Problem: **It doesn’t scale - adding each new machine requires links to all existing machines.**
 - Still useful in limited cases: provides dedicated, high-bandwidth links between every pair (e.g., HPC cluster).
 </v-click>
+
 ---
 
 # Why Do We Need Routing? - Single-Link Topology
@@ -68,6 +69,7 @@ Another approach: Use a single link (wire) to connect all 5 machines.
 - Problem: **Less bandwidth available - all machines must share the link.**
 
 <img src="./images/l8-single-link.png" class="pt-10 pl-60 h-30" />
+
 ---
 
 # Why Do We Need Routing? - Introducing Routers
@@ -83,6 +85,7 @@ Benefits of using routers:
 - alternate paths available if a link fails
 
 Now we need a way to compute paths through the network - **routing protocols**!
+
 ---
 
 # What Makes Routing Hard? - Changing Topologies
@@ -94,10 +97,10 @@ The network graph is constantly changing.
 Routing protocol needs to be robust to changes.
 
 <img src="./images/l8-topology-changes.png" class="pt-0 h-60" />
+
 ---
 
 # What Makes Routing Hard? - Distributed Protocols
-
 
 <img src="./images/l8-distributed-protocol.png" class="pl-0 pt-5 h-60 float-right" />
 
@@ -109,6 +112,7 @@ Routing must be done in a distributed way.
 - There is no central controller computing all routes.
 - Each router computes only its local piece of the routing solution.
 - Routers must exchange information to build a consistent view of the network.
+
 ---
 
 # What Makes Routing Hard? - Best-Effort
@@ -119,6 +123,7 @@ In summary, challenges of routing:
 - Topology changes over time.
 - Routers don't have a global view of the network.
 - Best-effort delivery.
+
 ---
 
 # Types of Routing Protocols
@@ -135,6 +140,7 @@ By How They Operate:
 - **Distance-vector protocols**
   - Path-vector protocols (an extension of the distance-vector approach)
 - **Link-state protocols**
+
 ---
 layout: section
 ---
@@ -149,6 +155,7 @@ The basic challenge: When a packet arrives at a router, how does the router know
 - The **next hop** is where to forward the packet next.
 
 <img src="./images/l8-routing-decisions1.png" class="pt-5 pl-70 h-80" />
+
 ---
 
 # Routing Decisions
@@ -157,20 +164,27 @@ Some bad strategies:
 - Send along a random link – bad because packet might not reach destination.
 - Send along every link – bad because wasting bandwidth.
 
-<img src="./images/l8-routing-decisions1.png" class="pt-5 pl-70 h-80" />
+*Note: an Ethernet switch floods a frame exactly like this when it does not know the destination (link layer lecture). Inside one LAN that is acceptable, for the whole Internet it is not.*
+
+<img src="./images/l8-routing-decisions1.png" class="h-60 mx-auto" />
+
 ---
 
 # Routing Decisions
 
 The Internet uses **destination-based forwarding**.
+
+<img src="./images/l8-routing-decisions2.png" class="pl-5 h-70 float-right" />
+
 - Each router keeps a table, mapping destinations to next hops.
 - The decision only depends on the destination field of the packet.
+- In real IP networks, the table holds prefixes, not single hosts. The router picks the longest matching one (recall longest prefix matching from the network layer lecture).
 
-<img src="./images/l8-routing-decisions2.png" class="pt-5 pl-40 h-80" />
+*Note: an Ethernet switch also forwards only by destination, using its MAC address table.*
+
 ---
 
 # Routing Decisions
-
 
 In practice, routing tables often specify physical ports rather than explicit next hops.
 
@@ -180,13 +194,14 @@ In practice, routing tables often specify physical ports rather than explicit ne
 - Reality: "Send out of physical port 1."
 
 For simplicity, we’ll use the conceptual view.
+
 ---
 layout: three-slots
 ---
 
 # Forwarding vs Routing
 
-<img src="./images/l8-routing-decisions4.png" class="pl-25 h-45" />
+<img src="./images/l8-routing-decisions4.png" class="h-45 mx-auto" />
 
 ::left::
 Forwarding:
@@ -199,23 +214,25 @@ Routing:
 - Communicates with other routers to determine how to populate routing tables.
 - Inherently global: it must know about all reachable destinations, not only local ones.
 - Is triggered whenever the network topology changes (e.g., when a link fails).
+
 ---
 layout: section
 ---
 
-# Routing State
+# Routing State Validity
 
 ---
 
-  # When is routing state correct? 
+# When is routing state correct?
 
-  Routing state is considered correct if packets actually reach their intended destinations.
-  - This concept applies only to the global (network-wide) routing state.
+Routing state is considered correct if packets actually reach their intended destinations.
+- This concept applies only to the global (network-wide) routing state.
 
-  A local routing state refers to the routing table within a single router.
-  - You cannot determine the correctness of the overall routing state by examining only one router’s table in isolation.
+A local routing state refers to the routing table within a single router.
+- You cannot determine the correctness of the overall routing state by examining only one router’s table in isolation.
 
 <img src="./images/l8-global-state1.png" class="pl-60 h-60" />
+
 ---
 
 # When is routing state correct?
@@ -227,6 +244,7 @@ A global routing state refers to the collection of forwarding tables maintained 
 Given a global state, how can you tell if it's correct?
 
 <img src="./images/l8-global-state2.png" class="pl-30 h-70" />
+
 ---
 
 # Conditions
@@ -240,17 +258,22 @@ A global routing state is valid if and only if there are **no dead ends** and **
 
 **Loop:** A packet cycles around the same set of routers.
 - If forwarding only depends on destination field, if a packet gets stuck in a loop, it can never escape.
+- In practice, the TTL field (Hop Limit in IPv6) eventually drops a looping packet. It limits the damage, but it does not fix the loop.
 
 <img src="./images/l8-loop.png" class="h-24" />
+
 ---
 
 # Proof
 
 A global routing state is correct (i.e. packets reach their destination)
 *if and only if* there are no dead ends and no loops.
-- To establish this, we must prove both directions: **necessary** and **sufficiency**.
 
-Packets reach their destination only if there are no dead ends and loops (Necessary).
+Let **S** = the state is correct, **C** = no dead ends and no loops. We prove both directions:
+- **Necessity** (S ⇒ C): without C, it cannot work.
+- **Sufficiency** (C ⇒ S): with C, it always works.
+
+**Necessity (S ⇒ C):** packets reach their destination only if there are no dead ends and no loops.
 
 Proof:
 - If you hit a dead end, you'll never reach the destination.
@@ -258,14 +281,15 @@ Proof:
   - In destination-based forwarding, no way to escape the loop.
   - Forwarding decision is the same every time the packet arrives at a router.
   - Destination isn't part of the loop. It wouldn't have forwarded the packet!
+
 ---
 
 # Proof
 
-*If* there are no dead ends and loops, packets will reach their destination (Sufficient).
+**Sufficiency (C ⇒ S):** *if* there are no dead ends and no loops, packets will reach their destination.
 
 Proof:
-- Assume there are no loops and dead ends. Then:
+- Assume there are no loops and no dead ends. Then:
   - Packet won't visit the same router twice (We said no loops).
   - Packet won't stop before hitting destination (We said no dead ends).
 - Therefore:
@@ -273,7 +297,8 @@ Proof:
   - There are only a finite number of unique routers to visit.
   - So the packet must eventually hit the destination.
 
-We've proven both directions!
+We've proven both directions: S ⇔ C.
+
 ---
 
 # Verifying routing state
@@ -287,6 +312,7 @@ How do we apply this condition to check if a global state is valid?
 - The result is a **directed delivery tree** for that destination.
 
 <img src="./images/l8-verifying-routing-state1.png" class="pl-20 pt-0 h-55" />
+
 ---
 
 # Verifying routing state
@@ -298,6 +324,7 @@ Properties of this tree (assuming one next hop per destination):
 - If two paths merge at a router, they never split again, because that router always forwards packets for that destination to the same next hop.
 
 <img src="./images/l8-verifying-routing-state2.png" class="pl-40 pt-0 h-65" />
+
 ---
 
 # Verifying routing state
@@ -311,9 +338,12 @@ A valid directed delivery tree is an **oriented spanning tree** rooted at the de
 Starting at any node and following edges will reach the destination.
 
 <img src="./images/l8-verifying-routing-state3.png" class="pl-50 pt-0 h-55" />
+
 ----
 
 # Routing state - Examples
+
+For each of the three states: is it valid for destination A? If not, find the dead end or the loop.
 
 <img src="./images/l8-routing-state-examples.png" class="pl-0 pt-10 h-60" />
 
@@ -337,6 +367,8 @@ Common cost metrics:
 - Distance.
 - Unreliability.
 - Bandwidth constraints.
+
+*Note: propagation delay and bandwidth are the same link properties we measured in the link layer lecture.*
 ---
 
 # Least-Cost Routing – Definition
@@ -346,6 +378,7 @@ Common cost metrics:
 - Costs can be arbitrary - routing protocols do not care where the costs come from.
 
 <img src="./images/l8-least-cost1.png" class="pt-5 pl-40 h-80" />
+
 ---
 
 # Least-Cost Routing – Definition
@@ -356,23 +389,29 @@ Example: If all costs are 1, the protocol finds paths with the fewest hops.
 - Usually, if edges are unlabeled, assume they have cost 1.
 
 <img src="./images/l8-least-cost2.png" class="pt-5 pl-0 h-55" />
+
 ---
 
 # Least-Cost Routing – Properties
 
+<div class="text-sm">
+
 Where do costs come from?
 - Costs are **local** to each router: a router knows the costs of its directly connected links.
 - In practice, these costs are usually **configured by a network operator**.
-  - Some protocols allow for auto-configuration.
+  - Some protocols allow for auto-configuration, e.g. OSPF derives the cost from the interface bandwidth by default.
 
 Properties of costs:
-- Costs are always positive integers.
+- In this course, costs are positive integers.
   - You cannot traverse an edge and make a path cheaper.
   - This aligns with essentially all practical metrics (delay, bandwidth, monetary cost, reliability, etc.).
-- Costs are always symmetrical.
+- We assume costs are symmetrical.
   - The cost from A → B equals the cost from B → A.
-  - Exceptions possible in theory (e.g. different upload/download bandwidth).
+  - In practice they can differ, since costs are configured per interface (e.g. different upload/download bandwidth).
 - These two assumptions will simplify our protocols.
+
+</div>
+
 ---
 
 # Least-Cost Routing - Good Paths
@@ -382,40 +421,30 @@ What are good paths?
   - a valid path is any loop-free path that reaches the destination (no loops, no dead ends)
 - **Good** - A path that is optimal according to the chosen metric (e.g., least cost, shortest, least congested).
   - all good paths are valid, but not all valid paths are good
+
 ---
 layout: section
 ---
 
-#  Intra-Domain Routing: Static Routing
+# Intra-Domain Routing: Static Routing
 
 ---
 
-# Static Routing
+# Static and connected routes
 
-Some table entries can be manually configured rather than learned through a routing protocol.
-- These routes are created when the operator manually configures the router.
-- No routing protocol is needed to obtain or maintain these entries.
-- The router does not need to be directly connected to the destination; the operator specifies the next hop explicitly.
-- Remain in the routing table until explicitly removed (or the interface goes down).
-- Example: 
-    ```console
-    Router(config)# ip route 0.0.0.0 0.0.0.0 192.168.1.1
-    ```
----
+<img src="./images/l8-sh-ip-route.png" class="pt-5 h-55 float-right" />
 
-# Hard-coded (Non-Dynamic) entries in routing table
+**Connected routes:**
+- Added automatically when an interface is configured and comes up
+- Networks directly attached to the router's interfaces
 
-**Connected (direct) routes:**  
-- Automatically added by the router when an interface is configured and comes up.
-- Represent networks that are **directly attached** to the router’s interfaces.  
-- No manual destination entry needed - the router knows them because “I’m connected here”
+**Static routes:**
+- Manually configured by the operator, with an explicit next hop
+- Can point to remote (multi-hop) destinations
+- Stay in the table until removed (or until the interface goes down)
+- Example, a static default route: `ip route 0.0.0.0 0.0.0.0 1.1.1.2`
 
-<img src="./images/l8-sh-ip-route.png" class="pt-10 h-65 float-right" />
-
-**Static routes:**  
-- **Manually configured** by the network operator. 
-- Explicitly "hard-coded" into the routing table  
-- Can point to directly connected or remote (multi-hop) destinations.
+**Static routes don't react to failures, and a single typo can create a dead end or a loop. Dynamic routing protocols find least-cost paths automatically and adapt when the topology changes.**
 
 ---
 layout: section
@@ -427,8 +456,8 @@ layout: section
 
 # Link-State Protocols: Definition
 
-- Centralized: network topology, link costs known to all nodes
-  - accomplished via “link state broadcast”
+- Global view: every router learns the full topology and link costs, then computes paths on its own
+  - accomplished via “link state flooding”
   - all nodes have same info
 - Computes least cost paths from one node (“source”) to all other nodes
   - gives forwarding table for that node
@@ -449,18 +478,20 @@ Initialization:
     N' = {u} /* compute least cost path from u to all other nodes */
     for all nodes v
         if v adjacent to u /* u initially knows direct-path-cost only to direct neighbors */
-            then D(v) = c_{u,v} /* but may not be minimum cost! */
+            then D(v) = c_{u,v}; p(v) = u /* but may not be minimum cost! */
         else D(v) = ∞
 
 Loop:
     find w not in N' such that D(w) is a minimum
     add w to N'
     update D(v) for all v adjacent to w and not in N' :
-        D(v) = min ( D(v), D(w) + c_{w,v} )
+        if D(w) + c_{w,v} < D(v) then
+            D(v) = D(w) + c_{w,v}; p(v) = w
     /* new least-path-cost to v is either old least-cost-path to v or known
     least-cost-path to w plus direct-cost from w to v */
 until all nodes in N'
 ```
+
 ---
 layout: three-slots
 ---
@@ -480,7 +511,6 @@ layout: three-slots
 | 5 |||||||
 
 </div>
-
 
 ::right::
 <div style="zoom: 1.0; display: inline-block;">
@@ -512,7 +542,6 @@ layout: three-slots
 | 5 |  |  |  |  |  |  |
 
 </div>
-
 
 ::right::
 <div style="zoom: 1.0; display: inline-block;">
@@ -546,7 +575,6 @@ layout: three-slots
 | 5 |  |  |  |  |  |  |
 
 </div>
-
 
 ::right::
 <div style="zoom: 1.0; display: inline-block;">
@@ -588,7 +616,6 @@ layout: three-slots
 
 </div>
 
-
 ::right::
 <div style="zoom: 1.0; display: inline-block;">
 
@@ -601,6 +628,7 @@ Loop
 <img src="./images/l8-dijkstra3.png" class="pt-10 pl-15 h-60" />
 
 </div>
+
 ---
 layout: three-slots
 ---
@@ -620,7 +648,6 @@ layout: three-slots
 | 5 |  |  |  |  |  |  |
 
 </div>
-
 
 ::right::
 <div style="zoom: 1.0; display: inline-block;">
@@ -660,7 +687,6 @@ layout: three-slots
 
 </div>
 
-
 ::right::
 <div style="zoom: 1.0; display: inline-block;">
 
@@ -692,7 +718,6 @@ layout: three-slots
 | 5 |  |  |  |  |  |  |
 
 </div>
-
 
 ::right::
 <div style="zoom: 1.0; display: inline-block;">
@@ -729,7 +754,6 @@ layout: three-slots
 | 5 |  |  |  |  |  |  |
 
 </div>
-
 
 ::right::
 <div style="zoom: 1.0; display: inline-block;">
@@ -795,7 +819,7 @@ layout: three-slots
 | 2 | uxy | <mark style="background:lightcoral;">2,u</mark> | 3,y |  |  | 4,y |
 | 3 | uxyv |  | <mark style="background:lightcoral;">3,y</mark> |  |  | 4,y |
 | 4 | uxyvw |  |  |  |  | <mark style="background:lightcoral;">4,y</mark> |
-| 5 | uxyvwv<span class="text-red-600 font-bold">z</span> |  |  |  |  |  |
+| 5 | uxyvw<span class="text-red-600 font-bold">z</span> |  |  |  |  |  |
 
 </div>
 
@@ -828,7 +852,7 @@ layout: three-slots
 | 2 | uxy | <mark style="background:lightcoral;">2,u</mark> | 3,y |  |  | 4,y |
 | 3 | uxyv |  | <mark style="background:lightcoral;">3,y</mark> |  |  | 4,y |
 | 4 | uxyvw |  |  |  |  | <mark style="background:lightcoral;">4,y</mark> |
-| 5 | uxyvwvz |  |  |  |  |  |
+| 5 | uxyvwz |  |  |  |  |  |
 
 </div>
 
@@ -869,12 +893,12 @@ resulting **forwarding table** in *u* :
 # Dijkstra’s algorithm: discussion
 
 **Algorithm complexity:** *n* nodes
-- each of *n* iteration: need to check all nodes, *w*, not in *N*
+- each of *n* iteration: need to check all nodes, *w*, not in *N'*
 - *n(n+1)/2* comparisons: O(n$^2$) complexity
 - more efficient implementations possible: O(nlogn)
 
 **Message complexity:**
-- each router must broadcast its link state information to other *n* routers 
+- each router must flood its link state information to other *n* routers 
 - efficient (and interesting!) broadcast algorithms: O(n) link crossings to disseminate a broadcast message from one source
 - each router’s message crosses O(n) links: overall message complexity: O(n$^2$)
 
@@ -1000,6 +1024,7 @@ If a change happens (e.g. a link goes down):
 The network topology is constantly changing, so routers run the protocol indefinitely.
 - Steady-state occurs when the network has converged.
 - In steady-state, everything stays the same until the next topology change.
+
 ---
 
 # The Distance-Vector Algorithm So Far
@@ -1010,6 +1035,7 @@ For each destination:
   - Advertised cost + link cost to neighbor < best-known cost. (#1)
   - **The advertisement is from current next-hop. (#2)**
 - Then, advertise to all your neighbors.
+
 ---
 
 # Bellman-Ford Demo - Initial State (t=0)
@@ -1049,7 +1075,6 @@ Node: C
 | D  | 2 | D | 
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1060,6 +1085,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - A (t=1)
@@ -1067,7 +1093,6 @@ Node: D
 *A* receives DVs from *B, C*
 
 <img src="./images/l8-dva-example.png" class="pt-0 pl-75 h-42" />
-
 
 <div style="zoom: 0.75; display: inline-block; margin: 0 0px;">
 Node: A
@@ -1102,7 +1127,6 @@ Node: C
 | D  | 2 | D | 
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1113,6 +1137,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - A (t=1)
@@ -1154,7 +1179,6 @@ Node: C
 | D  | 2 | D | 
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1165,6 +1189,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - A (t=1)
@@ -1206,7 +1231,6 @@ Node: C
 | D  | 2 | D | 
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1217,6 +1241,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - B (t=1)
@@ -1224,7 +1249,6 @@ Node: D
 *B* receives DVs from *A, C, D*
 
 <img src="./images/l8-dva-example.png" class="pt-0 pl-75 h-42" />
-
 
 <div style="zoom: 0.75; display: inline-block; margin: 0 0px;">
 Node: A
@@ -1259,7 +1283,6 @@ Node: C
 | D  | 2 | D | 
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1270,6 +1293,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - B (t=1)
@@ -1311,7 +1335,6 @@ Node: C
 | D  | 2 | D | 
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1322,6 +1345,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - B (t=1)
@@ -1363,7 +1387,6 @@ Node: C
 | D  | 2 | D | 
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1374,6 +1397,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - C (t=1)
@@ -1381,7 +1405,6 @@ Node: D
 *C* receives DVs from *A, B, D*
 
 <img src="./images/l8-dva-example.png" class="pt-0 pl-75 h-42" />
-
 
 <div style="zoom: 0.75; display: inline-block; margin: 0 0px;">
 Node: A
@@ -1416,7 +1439,6 @@ Node: C
 | D  | 2 | 4+∞ | 1+1 | 2+0 | D |
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 110px;">
 Node: D
 
@@ -1427,6 +1449,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - C (t=1)
@@ -1468,7 +1491,6 @@ Node: C
 | D  | <span class="text-red-600 font-bold">2</span> | ∞ | 2 | 2 | D |
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 110px;">
 Node: D
 
@@ -1479,6 +1501,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - C (t=1)
@@ -1520,7 +1543,6 @@ Node: C
 | D  | 2 | <span class="text-red-600 font-bold">D</span> |
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1531,6 +1553,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - D (t=1)
@@ -1538,7 +1561,6 @@ Node: D
 *D* receives DVs from *B, C*
 
 <img src="./images/l8-dva-example.png" class="pt-0 pl-75 h-42" />
-
 
 <div style="zoom: 0.75; display: inline-block; margin-length: 0 0px;">
 Node: A
@@ -1573,7 +1595,6 @@ Node: C
 | D  | 2 | D | 
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 80px;">
 Node: D
 
@@ -1584,6 +1605,7 @@ Node: D
 | C  | 2 | 1+1 | 2+0 | C |
 | D  | 0 | 1+1 | 2+2 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - D (t=1)
@@ -1624,7 +1646,6 @@ Node: C
 | C  | 0 | C |
 | D  | 2 | D | 
 </div>
-
 
 <div style="zoom: 0.75; display: inline-block; margin-left: 80px;">
 Node: D
@@ -1636,6 +1657,7 @@ Node: D
 | C  |  <span class="text-red-600 font-bold">2</span> | 2 | 2 | C |
 | D  |  <span class="text-red-600 font-bold">0</span> | 2 | 4 | D |
 </div>
+
 ---
 
 # Bellman-Ford Demo - D (t=1)
@@ -1677,7 +1699,6 @@ Node: C
 | D  | 2 | D | 
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1688,6 +1709,7 @@ Node: D
 | C  | 2 | <span class="text-red-600 font-bold">C</span> |
 | D  | 0 | <span class="text-red-600 font-bold">D</span> |
 </div>
+
 ---
 
 # Bellman-Ford Demo - A,B,C,D (t=2, 3 ...)
@@ -1699,7 +1721,6 @@ Node: D
 # Bellman-Ford Demo - Converged State
 
 <img src="./images/l8-dva-example.png" class="pt-0 pl-75 h-50" />
-
 
 <div style="zoom: 0.75; display: inline-block; margin-left: 0px;">
 Node: A
@@ -1734,7 +1755,6 @@ Node: C
 | D  | 2 | D |
 </div>
 
-
 <div style="zoom: 0.75; display: inline-block; margin-left: 210px;">
 Node: D
 
@@ -1745,6 +1765,7 @@ Node: D
 | C  | 2 | C |
 | D  | 0 | D|
 </div>
+
 ---
 
 # Rule 3: Resending
@@ -1765,6 +1786,7 @@ For each destination:
   - Advertised cost + link cost to neighbor < best-known cost. (#1)
   - The advertisement is from current next-hop. (#2)
 - Advertise to all your neighbors **when the table updates, and periodically.** (#3)
+
 ---
 
 # Rule 4: Expiring
@@ -1782,6 +1804,7 @@ For each destination:
     <img v-click src="./images/l8-bf12.png" class="absolute inset-0 w-full h-full object-contain rounded-xl"/>
     <img v-click src="./images/l8-bf13.png" class="absolute inset-0 w-full h-full object-contain rounded-xl"/>
 </div>
+
 ---
 
 # Timers
@@ -1791,6 +1814,7 @@ Routers maintain multiple timers:
   - Usually one timer for all entries in the table.
 - TTL: How long before we expire a route.
   - Each table entry has its own TTL.
+
 ---
 
 # The Distance-Vector Algorithm (Basic rules)
@@ -1827,6 +1851,7 @@ Solutions :
 - Split horizon + poison reverse completely eliminate **2-router loops**  
 - **Loops with 3 or more routers** still possible -> "count-to-infinity"  
   - Maximum metric limits the duration of the problem
+
 --- 
 layout: three-slots
 ---
@@ -1850,6 +1875,7 @@ layout: three-slots
 - Advertisement messages are sent to only direct neighbors.
 - Advertisement messages are sent both periodically and whenever changes occur.
 - **Robustness:** A router may advertise a wrong path cost, causing black-holing. Errors propagate through the network.
+
 ---
 layout: section
 ---
@@ -1866,6 +1892,9 @@ layout: section
 
 Each AS is assigned a unique AS number (ASN).
 - Example: SANET is ASN 2607
+- ASNs are assigned by the same registries as IP addresses (RIRs, recall the network layer lecture)
+
+*STU's prefix 147.175.0.0/16 is announced to the Internet by AS2607 (SANET). The packet we analyzed in the link layer lecture (destination 147.175.1.55) reached STU this way.*
 
 ---
 
@@ -1885,20 +1914,21 @@ layout: three-slots
 **Stub AS:** Only sends/receives packets on behalf of hosts inside the AS.
 - Similar to end hosts in intra-domain model.
 - Does not forward packets between other ASes.
-- Examples: Sanet, local bank.
+- Examples: a company or a bank with its own AS.
 - Most ASes are this type.
 
 ::right::
 **Transit AS:** Forwards packets on behalf of other ASes.
 - Similar to routers in intra-domain model.
 - Can still send/receive packets for hosts inside the AS.
-- Examples: AT&T, Verizon.
+- Examples: AT&T, Verizon, SANET (carries traffic for its customer ASes).
 - Can vary in scale (global, regional).
+
 ---
 
 # Business Relationships
 
-Inter-domain topology is shaped between business relationships between ASes.
+Inter-domain topology is shaped by business relationships between ASes.
 
 Two different ways for a pair of ASes to be related:
 - Customer-provider relationship:
@@ -1907,6 +1937,7 @@ Two different ways for a pair of ASes to be related:
 - Peering relationship:
   - Peers don't pay each other.
   - Peers exchange roughly equal traffic.
+
 ---
 
 # AS Graph with Business Relationships
@@ -1914,9 +1945,11 @@ Two different ways for a pair of ASes to be related:
 Representing business relationships in the AS graph:
 - Provider  ----> Customer
 - Peer ----- Peer
+
 The arrows do not represent direction of packets (e.g. F can send packets to C).
 
-<img src="./images/l8-br1.png" class="pt-5 pl50 h-65" />
+<img src="./images/l8-br1.png" class="pt-5 pl-50 h-65" />
+
 ---
 
 # AS Graph with Business Relationships
@@ -1927,7 +1960,7 @@ No outgoing edges: Not providing service to anybody.
 
 Incoming edge(s) shows who they're buying service from.
 
-<img src="./images/l8-br2.png" class="pt-5 pl50 h-65" />
+<img src="./images/l8-br2.png" class="pt-5 pl-50 h-65" />
 
 ---
 
@@ -1943,7 +1976,7 @@ Outgoing edges indicate they're providing service to somebody.
 
 # AS Graph is Acyclic
 
-The AS graph has no cycles.
+We assume provider-customer edges form no cycles (in practice, almost always true).
 - A cycle means you're paying yourself, which doesn't make sense.
 - A cycle of peering relationships is okay.
 
@@ -1961,13 +1994,14 @@ The AS graph forms a **hierarchy** (all arrows point down).
 - Has no providers (no incoming edges).
 - Has a peering relationship with every other Tier 1 AS (AS graph is connected).
 
-<img src="./images/l8-br1.png" class="pt-5 pl60 h-50" />
+<img src="./images/l8-br1.png" class="pt-5 pl-60 h-50" />
+
 ---
 
 # Goals of Inter-Domain Routing
 
 Scalability: Routing must scale to the entire Internet.
-- Solution: Hierarchical IP addressing.
+- Solution: Hierarchical IP addressing (prefix aggregation, recall the supernet 193.1.0.0/22 from the network layer lecture).
 
 Privacy: ASes don't want to explicitly announce sensitive information.
 - I shouldn't have to tell everybody who my provider is.
@@ -1976,6 +2010,7 @@ Privacy: ASes don't want to explicitly announce sensitive information.
 
 Autonomy: ASes want the freedom to choose their own policies.
 - Policy is usually based on business goals.
+
 ---
 
 # Policy-Based Routing
@@ -1985,7 +2020,7 @@ Autonomy: ASes want the freedom to choose their own policies.
 Examples of policies:
 - Define how I will handle traffic from others:
   - I don't want to carry AS#2046's traffic through my network.
-- Defines how others should handle my traffic:
+- Define how others should handle my traffic:
   - I prefer if my traffic was carried by AS#10 instead of AS#4.
   - Don't send my traffic through AS#54 unless absolutely necessary.
 - More creative policies:
@@ -2004,9 +2039,20 @@ Gao-Rexford rules: Prefer the most profitable path.
 - Less good: Path where the next hop is a peer. (I don't make money.)
 - Worst: Path where the next hop is a provider. (I have to pay.)
 
-In contrast, the distance-vector protocol prefers the shortest path.
+In contrast, intra-domain protocols (distance-vector and link-state) prefer the least-cost path.
 
 Reflects real-world business practice: Making money is good.
+
+---
+
+# Gao-Rexford Rules: Export
+
+The previous rules say which route an AS prefers. Export rules say whom it tells about a route.
+
+- Routes learned from a customer: advertise to everyone (customers, peers, providers). The customer pays, so the AS wants traffic to reach it.
+- Routes learned from a peer or a provider: advertise only to customers.
+
+Result: an AS never carries traffic between two of its peers or providers for free. This is also why a stub AS never becomes a transit AS.
 
 ---
 
@@ -2014,28 +2060,34 @@ Reflects real-world business practice: Making money is good.
 
 -  inter-domain routing protocol
    -  *glue that holds the Internet together*
--  allows subnet to advertise its existence, and the destinations it can reach, to rest of Internet: "I am here, here is who I can reach, and how"
+-  allows an AS to advertise its prefixes to the rest of the Internet: "I am here, here is who I can reach, and how"
 -  BGP provides each AS a means to:
    - obtain destination network reachability info from neighboring ASes (eBGP)
    - determine routes to other networks based on reachability information and policy
    - propagate reachability information to all AS-internal routers (iBGP)
    - advertise (to neighboring networks) destination reachability info
+
 ---
 
 # eBGP, iBGP connections
 
-<img src="./images/l8-bgp-advertisement3.png" class="pt-0 pl-10 h-100" />
+eBGP: between routers of different ASes. iBGP: between routers inside the same AS.
+
+<img src="./images/l8-bgp-advertisement3.png" class="pt-0 pl-10 h-85" />
+
 ---
 
 # BGP basics
 
-BGP session: two BGP routers ("peers") exchange BGP messages over semi-permanent TCP connection:
-- advertising paths to different destination network prefixes (BGP  is a "path vector" protocol)
+BGP session: two BGP routers ("peers") exchange BGP messages over semi-permanent TCP connection (port 179):
+- advertising paths to different destination network prefixes (BGP is a "path vector" protocol)
+- TCP delivers BGP messages reliably, so BGP sends only changes and keepalives, with no periodic re-advertising as in distance-vector
 
 When AS3 gateway 3a advertises path ***AS3,X*** to AS2 gateway 2c:
 - AS3 promises to AS2 it will forward datagrams towards X
 
-<img src="./images/l8-bgp-advertisement1.png" class="pt-0 pl-10 h-70" />
+<img src="./images/l8-bgp-advertisement1.png" class="pt-0 h-40 mx-auto" />
+
 ---
 
 # Path attributes and BGP routes
@@ -2044,11 +2096,12 @@ BGP advertised route:  prefix + attributes
 - prefix: destination being advertised
 - two important attributes:
   - **AS-PATH:** list of ASes through which prefix advertisement has passed
+    - An AS rejects any route whose AS-PATH already contains its own ASN, so routing loops cannot form.
   - **NEXT-HOP:** indicates specific internal-AS router to next-hop AS
 
 **policy-based routing**:
 - gateway receiving route advertisement uses import policy to accept/decline path (e.g., never route through AS Y).
-- AS policy also determines whether to advertise path to other other neighboring ASes
+- AS policy also determines whether to advertise path to other neighboring ASes
 
 ---
 
@@ -2070,6 +2123,7 @@ gateway router may learn about multiple paths to destination:
 - based on policy, AS1 gateway router 1c chooses path ***AS3,X*** and advertises path within AS1 via iBGP
 
 <img src="./images/l8-bgp-advertisement4.png" class="pt-0 pl-15 h-75" />
+
 ---
 
 # Why different Intra-, Inter-AS routing ? 
@@ -2084,6 +2138,7 @@ gateway router may learn about multiple paths to destination:
 **performance:** 
 - intra-AS: can focus on performance
 - inter-AS: policy dominates over performance
+
 ---
 
 # Routing Protocols - Roadmap
@@ -2094,26 +2149,26 @@ gateway router may learn about multiple paths to destination:
 | Link-state<sup>1</sup>   | IS-IS, OSPF | - |
 | Path-vector<sup>2</sup>  | - | BGP |
 
-
 Notes:
 1. More in the course [Switching and Routing in IP networks](https://is.stuba.sk/katalog/syllabus.pl?predmet=427750;zpet=/katalog/index.pl?obdobi=362,jak=dle_jmena;lang=sk).
 2. More in the course [WAN Technologies](https://is.stuba.sk/katalog/syllabus.pl?predmet=431370;zpet=/katalog/index.pl?obdobi=362,jak=dle_jmena;lang=sk).
+
 ---
 
 # References
+
+<div class="text-xs">
+
 1. KAO, Peyrin. CS 168 Textbook: Introduction to the Internet: Architecture and Protocols. [online]. University of California, Berkeley, 2024 [accessed 2025-09-03]. Available from: https://textbook.cs168.io/
 2. KUROSE, James F. and ROSS, Keith W. Computer Networking: a Top Down Approach – authors' website. [online]. University of Massachusetts Amherst, 2025 [accessed 2025-09-03]. Available from: https://gaia.cs.umass.edu/kurose_ross/index.php
-
-<br>
+3. REKHTER, Y., LI, T. and HARES, S. A Border Gateway Protocol 4 (BGP-4). RFC 4271. IETF, 2006. Available from: https://www.rfc-editor.org/rfc/rfc4271
+4. GAO, Lixin and REXFORD, Jennifer. Stable Internet routing without global coordination. IEEE/ACM Transactions on Networking. 2001, vol. 9, no. 6, pp. 681–691.
+5. CAIDA. AS Rank: AS2607 (SANET). [online]. [accessed 2026-11-22]. Available from: https://asrank.caida.org/asns/2607
+6. IPinfo. AS2607 (SANET) announced prefixes. [online]. [accessed 2026-11-22]. Available from: https://ipinfo.io/AS2607
 
 ## License
-
 This presentation incorporates material from two sources:
+- Portions adapted from **[Peyrin Kao / UC Berkeley]**, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Some slides and figures adapted from **J.F. Kurose and K.W. Ross**, *Computer Networking: A Top-Down Approach*. © 1993–2025 J.F. Kurose and K.W. Ross. All rights reserved. Used for educational purposes with attribution.
 
-- Portions adapted from **[Peyrin Kao / UC Berkeley]**,
-  licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-- Some slides and figures adapted from **J.F. Kurose and K.W. Ross**,  
-*Computer Networking: A Top-Down Approach*.  
-  © 1993–2025 J.F. Kurose and K.W. Ross. All rights reserved.  
-  Used for educational purposes with attribution.
+</div>
